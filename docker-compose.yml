@@ -1,0 +1,14 @@
+services:
+  app:
+    build: .
+    container_name: transcriber-pro
+    ports:
+      - "8100:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/uploads
+      - ./speaker_samples:/app/speaker_samples
+      - ./pretrained_models:/app/pretrained_models
+    restart: unless-stopped

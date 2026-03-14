@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcriber Pro</title>
+    <link rel="stylesheet" href="/static/css/style.css?v=3">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <span>Transcriber <b>Pro</b></span>
+            </div>
+        </div>
+        <nav>
+            <button class="nav-btn active" data-view="transcripts">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Транскрипции
+            </button>
+            <button class="nav-btn" data-view="speakers">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Спикеры
+            </button>
+        </nav>
+        <div class="header-right">
+            <button class="btn btn-accent" id="uploadBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Загрузить
+            </button>
+        </div>
+    </header>
+
+    <div class="layout">
+        <aside class="sidebar" id="sidebar"></aside>
+        <main id="app"></main>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Новая транскрипция</h2>
+                <button class="modal-close" onclick="closeModal('uploadModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="dropzone" id="dropzone">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5" style="margin-bottom:8px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <p>Перетащите файл или <label for="fileInput" class="link">выберите</label></p>
+                    <p class="hint">MP3, WAV, OGG, M4A, FLAC, WEBM, MP4, AAC</p>
+                    <input type="file" id="fileInput" accept=".mp3,.wav,.ogg,.m4a,.flac,.webm,.mp4,.aac" hidden>
+                </div>
+                <div id="selectedFile" class="selected-file" style="display:none"></div>
+                <div class="form-row">
+                    <div class="form-group" style="flex:1">
+                        <label>Язык</label>
+                        <select id="langSelect">
+                            <option value="ru">Русский</option>
+                            <option value="en">English</option>
+                            <option value="multi">Мультиязычный</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Ключевые слова <span class="hint">(через запятую, для лучшего распознавания)</span></label>
+                    <input type="text" id="keywordsInput" placeholder="Битрикс, CRM, Антиуниверситет...">
+                </div>
+                <div id="uploadProgress" style="display:none">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <p class="hint" id="uploadStatus">Загрузка...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('uploadModal')">Отмена</button>
+                <button class="btn btn-accent" id="startUpload" disabled>Транскрибировать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Speaker Modal -->
+    <div class="modal-overlay" id="assignModal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h2>Назначить спикера</h2>
+                <button class="modal-close" onclick="closeModal('assignModal')">&times;</button>
+            </div>
+            <div class="modal-body" id="assignModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('assignModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enroll Speaker Modal -->
+    <div class="modal-overlay" id="enrollModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>Добавить спикера</h2>
+                <button class="modal-close" onclick="closeModal('enrollModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Имя спикера</label>
+                    <input type="text" id="enrollName" placeholder="Иван Петров">
+                </div>
+                <div class="form-group">
+                    <label>Аудио образец (10-30 сек чистого голоса)</label>
+                    <input type="file" id="enrollFile" accept=".mp3,.wav,.ogg,.m4a,.flac,.webm,.mp4,.aac">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('enrollModal')">Отмена</button>
+                <button class="btn btn-accent" id="enrollSubmit">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Dropdown (rendered dynamically) -->
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script src="/static/js/app.js?v=3"></script>
+</body>
+</html>

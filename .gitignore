@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+data/
+uploads/
+speaker_samples/
+pretrained_models/
+.env
+*.db
